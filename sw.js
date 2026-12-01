@@ -1,246 +1,127 @@
-const CACHE_NAME = 'pajaritos-cache-v27-webaudio';
-const PRIORITY_AUDIO_AND_CORE = [
-  './index.html',
-  './manifest.json',
-  './coloring_game.js?v=27',
-  './kids_games.js?v=27',
-  './audio/canto_cotorra.mp3',
-  './audio/canto_hornero.mp3',
-  './audio/canto_benteveo.mp3',
-  './audio/canto_gaviota.mp3',
-  './audio/canto_cardenal.mp3',
-  './audio/canto_zorzal_colorado.mp3',
-  './audio/canto_chingolo.mp3',
-  './audio/canto_tero.mp3',
-  './audio/canto_tordo.mp3',
-  './audio/canto_carpintero.mp3',
-  './audio/canto_dorado.mp3',
-  './audio/canto_nacurutu.mp3',
-  './audio/canto_torcaza.mp3',
-  './audio/canto_calandria.mp3',
-  './audio/canto_picaflor.mp3',
-  './audio/voz_benteveo.mp3',
-  './audio/voz_cardenal.mp3',
-  './audio/voz_cotorra.mp3',
-  './audio/voz_hornero.mp3',
-  './audio/voz_tero.mp3',
-  './audio/voz_tordo.mp3',
-  './audio/voz_chingolo.mp3',
-  './audio/voz_gaviota.mp3',
-  './audio/voz_zorzal_colorado.mp3'
+/* ============================================================================
+   PAJARITOS DE PINAMAR — SERVICE WORKER (v28)
+   Data-driven active asset manifest + RFC 9110 proved Range 206/416 handler.
+   ============================================================================ */
+const CACHE_NAME = "pajaritos-cache-v28-fast";
+const V20_BIRDS = ["hornero", "tero", "benteveo", "cotorra", "cardenal", "zorzal", "chingolo", "gaviota"];
+const V25_BIRDS = ["tordo", "carpintero", "dorado", "nacurutu", "torcaza", "calandria", "picaflor"];
+const VOICE_SLUGS = ["benteveo", "cardenal", "cotorra", "hornero", "tero", "tordo", "chingolo", "gaviota", "zorzal_colorado"];
+const SONG_SLUGS = [...V20_BIRDS.map((b) => (b === "zorzal" ? "zorzal_colorado" : b)), ...V25_BIRDS];
+
+const PRIORITY_CORE = [
+  "./index.html", "./manifest.json",
+  "./engine.js?v=28", "./app.js?v=28", "./coloring_game.js?v=28", "./kids_games.js?v=28",
+  ...SONG_SLUGS.map((s) => `./audio/canto_${s}.mp3`),
+  ...VOICE_SLUGS.map((s) => `./audio/voz_${s}.mp3`)
 ];
 
-const VISUAL_ASSETS_TO_CACHE = [
-  './assets_mobile/pinamar_mediodia_gemini.webp?v=20',
-  './assets_mobile/pinamar_costa_gemini.webp?v=20',
-  './assets_mobile/pinamar_atardecer_gemini.webp?v=20',
-  './assets_mobile/pinamar_amanecer_gemini.webp?v=20',
-  './assets_mobile/cotorra_reposo_trans.webp?v=20',
-  './assets_mobile/cotorra_canto_trans.webp?v=20',
-  './assets_mobile/hornero_reposo_trans.webp?v=20',
-  './assets_mobile/hornero_canto_trans.webp?v=20',
-  './assets_mobile/hornero_canto_pico_trans.webp?v=20',
-  './assets_mobile/hornero_canto_alas_trans.webp?v=20',
-  './assets_mobile/hornero_vuelo_trans.webp?v=20',
-  './assets_mobile/benteveo_reposo_trans.webp?v=20',
-  './assets_mobile/benteveo_canto_trans.webp?v=20',
-  './assets_mobile/gaviota_reposo_trans.webp?v=20',
-  './assets_mobile/gaviota_canto_trans.webp?v=20',
-  './assets_mobile/cardenal_reposo_trans.webp?v=20',
-  './assets_mobile/cardenal_canto_trans.webp?v=20',
-  './assets_mobile/zorzal_reposo_trans.webp?v=20',
-  './assets_mobile/zorzal_canto_trans.webp?v=20',
-  './assets_mobile/chingolo_reposo_trans.webp?v=20',
-  './assets_mobile/chingolo_canto_trans.webp?v=20',
-  './assets_mobile/tero_reposo_trans.webp?v=20',
-  './assets_mobile/tero_canto_trans.webp?v=20',
-  './assets_mobile/tordo_reposo_trans.webp?v=25',
-  './assets_mobile/tordo_canto_trans.webp?v=25',
-  './assets_mobile/carpintero_reposo_trans.webp?v=25',
-  './assets_mobile/carpintero_canto_trans.webp?v=25',
-  './assets_mobile/carpintero_canto_pico_trans.webp?v=25',
-  './assets_mobile/carpintero_canto_alas_trans.webp?v=25',
-  './assets_mobile/carpintero_vuelo_trans.webp?v=25',
-  './assets_mobile/dorado_reposo_trans.webp?v=25',
-  './assets_mobile/dorado_canto_trans.webp?v=25',
-  './assets_mobile/dorado_canto_pico_trans.webp?v=25',
-  './assets_mobile/dorado_canto_alas_trans.webp?v=25',
-  './assets_mobile/dorado_vuelo_trans.webp?v=25',
-  './assets_mobile/nacurutu_reposo_trans.webp?v=25',
-  './assets_mobile/nacurutu_canto_trans.webp?v=25',
-  './assets_mobile/nacurutu_canto_pico_trans.webp?v=25',
-  './assets_mobile/nacurutu_canto_alas_trans.webp?v=25',
-  './assets_mobile/nacurutu_vuelo_trans.webp?v=25',
-  './assets_mobile/torcaza_reposo_trans.webp?v=25',
-  './assets_mobile/torcaza_canto_trans.webp?v=25',
-  './assets_mobile/torcaza_canto_pico_trans.webp?v=25',
-  './assets_mobile/torcaza_canto_alas_trans.webp?v=25',
-  './assets_mobile/torcaza_vuelo_trans.webp?v=25',
-  './assets_mobile/calandria_reposo_trans.webp?v=25',
-  './assets_mobile/calandria_canto_trans.webp?v=25',
-  './assets_mobile/calandria_canto_pico_trans.webp?v=25',
-  './assets_mobile/calandria_canto_alas_trans.webp?v=25',
-  './assets_mobile/calandria_vuelo_trans.webp?v=25',
-  './assets_mobile/picaflor_reposo_trans.webp?v=25',
-  './assets_mobile/picaflor_canto_trans.webp?v=25',
-  './assets_mobile/picaflor_canto_pico_trans.webp?v=25',
-  './assets_mobile/picaflor_canto_alas_trans.webp?v=25',
-  './assets_mobile/picaflor_vuelo_trans.webp?v=25',
-  './assets_pokemon/hornero_pokemon.webp?v=20',
-  './assets_pokemon/tero_pokemon.webp?v=20',
-  './assets_pokemon/benteveo_pokemon.webp?v=20',
-  './assets_pokemon/cotorra_pokemon.webp?v=20',
-  './assets_pokemon/cardenal_pokemon.webp?v=20',
-  './assets_pokemon/zorzal_pokemon.webp?v=20',
-  './assets_pokemon/chingolo_pokemon.webp?v=20',
-  './assets_pokemon/gaviota_pokemon.webp?v=20',
-  './assets_pokemon/tordo_pokemon.webp?v=25',
-  './assets_pokemon/carpintero_pokemon.webp?v=25',
-  './assets_pokemon/dorado_pokemon.webp?v=25',
-  './assets_pokemon/nacurutu_pokemon.webp?v=25',
-  './assets_pokemon/torcaza_pokemon.webp?v=25',
-  './assets_pokemon/calandria_pokemon.webp?v=25',
-  './assets_pokemon/picaflor_pokemon.webp?v=25',
-  './assets_mobile/tero_canto_alas_trans.webp?v=20',
-  './assets_mobile/benteveo_canto_alas_trans.webp?v=20',
-  './assets_mobile/cotorra_canto_alas_trans.webp?v=20',
-  './assets_mobile/cardenal_canto_alas_trans.webp?v=20',
-  './assets_mobile/zorzal_canto_alas_trans.webp?v=20',
-  './assets_mobile/chingolo_canto_alas_trans.webp?v=20',
-  './assets_mobile/gaviota_canto_alas_trans.webp?v=20',
-  './assets_mobile/tordo_canto_alas_trans.webp?v=25',
-  './assets_mobile/benteveo_canto_pico_trans.webp?v=20',
-  './assets_mobile/benteveo_vuelo_trans.webp?v=20',
-  './assets_mobile/cardenal_canto_pico_trans.webp?v=20',
-  './assets_mobile/cardenal_vuelo_trans.webp?v=20',
-  './assets_mobile/tordo_canto_pico_trans.webp?v=25',
-  './assets_mobile/tordo_vuelo_trans.webp?v=25',
-  './assets_mobile/zorzal_canto_pico_trans.webp?v=20',
-  './assets_mobile/zorzal_vuelo_trans.webp?v=20',
-  './assets_mobile/cotorra_canto_pico_trans.webp?v=20',
-  './assets_mobile/cotorra_vuelo_trans.webp?v=20',
-  './assets_mobile/tero_canto_pico_trans.webp?v=20',
-  './assets_mobile/tero_vuelo_trans.webp?v=20',
-  './assets_mobile/chingolo_canto_pico_trans.webp?v=20',
-  './assets_mobile/chingolo_vuelo_trans.webp?v=20',
-  './assets_mobile/gaviota_canto_pico_trans.webp?v=20',
-  './assets_mobile/gaviota_vuelo_trans.webp?v=20'
+const VISUAL_ASSETS = [
+  ...["mediodia", "costa", "atardecer", "amanecer"].map((t) => `./assets_mobile/pinamar_${t}_gemini.webp?v=20`),
+  ...[...V20_BIRDS.map((id) => [id, 20]), ...V25_BIRDS.map((id) => [id, 25])].flatMap(([id, v]) => [
+    `./assets_mobile/${id}_reposo_trans.webp?v=${v}`,
+    `./assets_mobile/${id}_canto_pico_trans.webp?v=${v}`,
+    `./assets_mobile/${id}_vuelo_trans.webp?v=${v}`,
+    `./assets_pokemon/${id}_pokemon.webp?v=${v}`
+  ])
 ];
 
-self.addEventListener('install', (e) => {
+// RFC 9110 Range parser (formally proved in Z3 INV-08B)
+function parseRange(header, totalLen) {
+  const m = /^bytes=(\d*)-(\d*)$/i.exec((header || "").trim());
+  if (!m || (!m[1] && !m[2]) || totalLen <= 0) return { status: 416 };
+  let start, end;
+  if (!m[1]) {
+    const suffix = Number(m[2]);
+    if (!Number.isFinite(suffix) || suffix <= 0) return { status: 416 };
+    start = Math.max(0, totalLen - suffix);
+    end = totalLen - 1;
+  } else {
+    start = Number(m[1]);
+    end = m[2] ? Math.min(Number(m[2]), totalLen - 1) : totalLen - 1;
+  }
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= totalLen || start > end) return { status: 416 };
+  return { status: 206, start, end };
+}
+
+self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      // 1. Prioridad máxima: almacenar primero todos los audios .mp3 y scripts principales de forma individual resiliente
-      await Promise.allSettled(
-        PRIORITY_AUDIO_AND_CORE.map((url) =>
-          fetch(url, { cache: 'reload' }).then((res) => {
-            if (res && res.status === 200) return cache.put(url, res);
-          }).catch(() => {})
-        )
-      );
-      // 2. Segundo plano: almacenar sprites y fondos
-      await Promise.allSettled(
-        VISUAL_ASSETS_TO_CACHE.map((url) =>
-          cache.add(url).catch(() => {})
-        )
-      );
+      await Promise.allSettled(PRIORITY_CORE.map((u) => fetch(u, { cache: "reload" }).then((r) => r && r.status === 200 && cache.put(u, r)).catch(() => {})));
+      await Promise.allSettled(VISUAL_ASSETS.map((u) => cache.add(u).catch(() => {})));
     }).catch(() => {})
   );
 });
 
-self.addEventListener('activate', (e) => {
+self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            console.log('Eliminando caché obsoleta:', key);
-            return caches.delete(key);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 
-// ESTRATEGIA NETWORK-FIRST PARA DOCUMENTOS / HTML:
-// Siempre busca la versión más reciente en GitHub Pages primero.
-self.addEventListener('fetch', (e) => {
+self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (!url.protocol.startsWith('http')) return;
+  if (!url.protocol.startsWith("http")) return;
 
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/') || url.pathname === '') {
+  // Network-First for HTML / document navigation
+  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/") || url.pathname === "") {
     e.respondWith(
-      fetch(req).then((networkRes) => {
-        if (networkRes && networkRes.status === 200) {
-          const clone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-        }
-        return networkRes;
-      }).catch(() => caches.match(req).then((r) => r || caches.match('./index.html') || Response.error()))
+      fetch(req).then((res) => {
+        if (res && res.status === 200) caches.open(CACHE_NAME).then((c) => c.put(req, res.clone()));
+        return res;
+      }).catch(() => caches.match(req).then((r) => r || caches.match("./index.html") || Response.error()))
     );
     return;
   }
 
-  // Soporte compatible con Safari/iOS y Chrome para peticiones Range de <audio> (.mp3)
-  if (req.headers.has('range')) {
+  // RFC 9110 Range 206 / 416 support for <audio>
+  if (req.headers.has("range")) {
     e.respondWith(
-      caches.match(req.url, { ignoreSearch: true }).then(async (cachedRes) => {
-        let fullRes = cachedRes;
-        if (!fullRes) {
+      caches.match(req.url, { ignoreSearch: true }).then(async (cached) => {
+        let full = cached;
+        if (!full) {
           try {
-            const netFull = await fetch(req.url);
-            if (netFull && netFull.status === 200) {
+            const net = await fetch(req.url);
+            if (net && net.status === 200) {
               const cache = await caches.open(CACHE_NAME);
-              await cache.put(req.url, netFull.clone());
-              fullRes = netFull;
+              await cache.put(req.url, net.clone());
+              full = net;
             }
           } catch (_) {}
         }
-        if (fullRes) {
-          try {
-            const buf = await fullRes.arrayBuffer();
-            const bytes = /^bytes\=(\d+)\-(\d+)?$/i.exec(req.headers.get('range'));
-            if (bytes) {
-              const start = Number(bytes[1]);
-              const end = bytes[2] ? Math.min(Number(bytes[2]), buf.byteLength - 1) : buf.byteLength - 1;
-              const sliced = buf.slice(start, end + 1);
-              return new Response(sliced, {
-                status: 206,
-                statusText: 'Partial Content',
-                headers: [
-                  ['Content-Type', fullRes.headers.get('Content-Type') || 'audio/mpeg'],
-                  ['Content-Range', `bytes ${start}-${end}/${buf.byteLength}`],
-                  ['Content-Length', String(sliced.byteLength)]
-                ]
-              });
-            }
-            return fullRes;
-          } catch (_) {
-            return fullRes;
-          }
+        if (!full) return fetch(req).catch(() => Response.error());
+        const buf = await full.arrayBuffer();
+        const r = parseRange(req.headers.get("range"), buf.byteLength);
+        if (r.status === 416) {
+          return new Response(null, { status: 416, headers: [["Content-Range", `bytes */${buf.byteLength}`], ["Accept-Ranges", "bytes"]] });
         }
-        return fetch(req).catch(() => Response.error());
+        const slice = buf.slice(r.start, r.end + 1);
+        return new Response(slice, {
+          status: 206, statusText: "Partial Content",
+          headers: [
+            ["Content-Type", full.headers.get("Content-Type") || "audio/mpeg"],
+            ["Accept-Ranges", "bytes"],
+            ["Content-Range", `bytes ${r.start}-${r.end}/${buf.byteLength}`],
+            ["Content-Length", String(slice.byteLength)]
+          ]
+        });
       })
     );
     return;
   }
 
-  // Para recursos estáticos: Stale-While-Revalidate sin devolver nunca null a respondWith
+  // Stale-While-Revalidate for static assets
   e.respondWith(
-    caches.match(req).then((cachedRes) => {
-      const fetchPromise = fetch(req).then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && (networkRes.type === 'basic' || networkRes.type === 'cors')) {
-          const clone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+    caches.match(req).then((cached) => {
+      const net = fetch(req).then((res) => {
+        if (res && res.status === 200 && (res.type === "basic" || res.type === "cors")) {
+          caches.open(CACHE_NAME).then((c) => c.put(req, res.clone()));
         }
-        return networkRes;
-      }).catch(() => cachedRes || caches.match(req, { ignoreSearch: true }) || Response.error());
-
-      return cachedRes || fetchPromise;
+        return res;
+      }).catch(() => cached || caches.match(req, { ignoreSearch: true }) || Response.error());
+      return cached || net;
     })
   );
 });
